@@ -154,4 +154,18 @@ describe('response', () => {
     })
   })
 
+  describe('transport', () => {
+
+    it('callback with existing query string', () => {
+      var provider = {callback: 'https://example.com/callback?foo=bar', transport: 'querystring'}
+      var input = {params: {override: 'callback'}, state: {}, session: {}}
+      var output = {access_token: 'token'}
+      t.equal(
+        response.transport({provider, input, output}).location,
+        'https://example.com/callback?foo=bar&access_token=token'
+      )
+    })
+
+  })
+
 })
