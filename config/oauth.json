@@ -190,8 +190,8 @@
     "scope_delimiter": " "
   },
   "coinbase": {
-    "authorize_url": "https://www.coinbase.com/oauth/authorize",
-    "access_url": "https://www.coinbase.com/oauth/token",
+    "authorize_url": "https://login.coinbase.com/oauth2/auth",
+    "access_url": "https://login.coinbase.com/oauth2/token",
     "oauth": 2,
     "scope_delimiter": " "
   },

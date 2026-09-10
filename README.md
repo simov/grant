@@ -1082,6 +1082,19 @@ As usual you will receive the response data in your final [`callback`](#callback
 ### Provider Quirks
 
 
+> **Coinbase**
+
+Coinbase does not allow the word `coinbase` in the redirect URI of your OAuth app, so the default `[origin][prefix]/coinbase/callback` will not work. Specify `redirect_uri` explicitly:
+
+```json
+"coinbase": {
+  "redirect_uri": "https://mysite.com/connect/coin/callback"
+}
+```
+
+Then redirect the user to the `[origin][prefix]/coinbase/callback` route that Grant uses to execute the last step of the OAuth flow.
+
+
 > **Ebay**
 
 Set the Redirect URI of your OAuth app as usual `[origin][prefix]/[provider]/callback`. Then Ebay will generate a special string called RuName (eBay Redirect URL name) that you need to set as `redirect_uri` in Grant:
