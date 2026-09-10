@@ -337,6 +337,22 @@ describe('config', () => {
         }
       })
     })
+    it('coinbase', () => {
+      var result = config({
+        defaults: {protocol: 'http', host: 'localhost:3000'},
+        coinbase: {}
+      })
+      t.deepEqual(result.coinbase, {
+        authorize_url: 'https://login.coinbase.com/oauth2/auth',
+        access_url: 'https://login.coinbase.com/oauth2/token',
+        profile_url: 'https://api.coinbase.com/v2/user',
+        oauth: 2,
+        scope_delimiter: ' ',
+        protocol: 'http', host: 'localhost:3000', prefix: '/connect',
+        redirect_uri: 'http://localhost:3000/connect/coinbase/callback',
+        name: 'coinbase', coinbase: true
+      })
+    })
     it('no defaults', () => {
       var nodefaults = config({
         facebook: {
