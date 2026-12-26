@@ -581,4 +581,79 @@ describe('config', () => {
     })
   })
 
+  describe('sanitizeSubdomain', () => {
+    it('accepts shopify style subdomains', () => {
+      t.equal(config.sanitizeSubdomain('shopify'), 'shopify')
+      t.equal(config.sanitizeSubdomain('myshopify'), 'myshopify')
+      t.equal(config.sanitizeSubdomain('my-shop'), 'my-shop')
+    })
+    it('accepts full domains', () => {
+      t.equal(config.sanitizeSubdomain('mastodon.cloud'), 'mastodon.cloud')
+      t.equal(config.sanitizeSubdomain('api.example.com'), 'api.example.com')
+    })
+    it('rejects values that break the URL host boundary', () => {
+      [
+        '127.0.0.1:PORT/',
+        'evil.com/',
+        'a#b',
+        'a?b',
+        'a@b',
+        'a/b',
+        'a\\b',
+        'a b',
+        'a\tb',
+        'a\nb',
+        '',
+        'evil..com',
+        '.evil.com',
+        'evil.com.',
+      ].forEach((value) => {
+        t.throws(
+          () => config.sanitizeSubdomain(value),
+          /Invalid subdomain/,
+          `expected ${JSON.stringify(value)} to be rejected`
+        )
+      })
+    })
+    it('rejects non-string values', () => {
+      t.throws(() => config.sanitizeSubdomain(undefined), /Invalid subdomain/)
+      t.throws(() => config.sanitizeSubdomain(null), /Invalid subdomain/)
+      t.throws(() => config.sanitizeSubdomain(123), /Invalid subdomain/)
+    })
+    it('provider accepts a valid static subdomain', () => {
+      var options = config({shopify: {subdomain: 'myshopify'}})
+      var result = config.provider(options, {provider: 'shopify'})
+      t.equal(result.subdomain, 'myshopify')
+    })
+    it('provider rejects an invalid static subdomain', () => {
+      var options = config({grant: {subdomain: 'evil.com/'}})
+      t.throws(
+        () => config.provider(options, {provider: 'grant'}),
+        /Invalid subdomain/
+      )
+    })
+    it('provider rejects an invalid dynamic subdomain before any request', () => {
+      var options = config({shopify: {dynamic: true}})
+      t.throws(
+        () => config.provider(
+          options,
+          {provider: 'shopify', dynamic: {subdomain: '127.0.0.1:PORT/'}}
+        ),
+        /Invalid subdomain/
+      )
+      t.throws(
+        () => config.provider(
+          options,
+          {provider: 'shopify', dynamic: {subdomain: 'a#b'}}
+        ),
+        /Invalid subdomain/
+      )
+      var result = config.provider(
+        options,
+        {provider: 'shopify', dynamic: {subdomain: 'usershop'}}
+      )
+      t.equal(result.subdomain, 'usershop')
+    })
+  })
+
 })
