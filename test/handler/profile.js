@@ -91,8 +91,8 @@ describe('profile', () => {
     var {body: {response}} = await request({
       url: client.url('/connect/oauth2'),
       qs: {
-        profile_url: provider.oauth2.url('[subdomain]'),
-        subdomain: '/oauth2/profile_url',
+        profile_url: provider.oauth2.url('[subdomain]/profile_url'),
+        subdomain: 'oauth2',
       },
       cookie: {},
     })
